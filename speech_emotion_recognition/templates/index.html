@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speech Emotion Recognition | AI Voice Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <span class="logo-icon">◈</span>
+    <span class="logo-text">SER<span class="logo-accent">AI</span></span>
+  </div>
+  <nav class="nav-pills">
+    <a href="#upload" class="nav-pill active">Upload</a>
+    <a href="#live" class="nav-pill">Live Mic</a>
+    <a href="#about" class="nav-pill">About</a>
+  </nav>
+  <div class="model-badge" id="modelBadge">
+    <span class="badge-dot"></span>
+    <span id="modelStatus">Loading...</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label">DEEP LEARNING · RAVDESS · RNN/CNN</div>
+  <h1 class="hero-title">
+    Decode the<br/><span class="gradient-text">Emotion</span><br/>in Every Voice
+  </h1>
+  <p class="hero-sub">
+    Upload an audio file or use your microphone.<br/>
+    Our AI detects 8 emotions in real time.
+  </p>
+  <div class="emotion-chips" id="emotionChips"></div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="main-grid">
+
+  <!-- ── UPLOAD PANEL ── -->
+  <section class="panel glass" id="upload">
+    <div class="panel-header">
+      <h2><span class="panel-icon">⬆</span> Upload Audio</h2>
+      <span class="panel-tag">FILE ANALYSIS</span>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon">🎵</div>
+      <p class="drop-text">Drop audio file here</p>
+      <p class="drop-sub">WAV · MP3 · OGG · FLAC · M4A</p>
+      <input type="file" id="fileInput" accept=".wav,.mp3,.ogg,.flac,.m4a" hidden />
+      <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+        Choose File
+      </button>
+    </div>
+
+    <!-- Waveform Visualizer -->
+    <canvas id="waveformCanvas" class="waveform-canvas hidden"></canvas>
+
+    <!-- Selected file info -->
+    <div class="file-info hidden" id="fileInfo">
+      <span class="file-icon">🎼</span>
+      <div>
+        <div class="file-name" id="fileName">-</div>
+        <div class="file-meta" id="fileMeta">-</div>
+      </div>
+      <button class="btn-ghost" id="clearFile">✕</button>
+    </div>
+
+    <button class="btn-analyze" id="analyzeBtn" disabled>
+      <span>Analyze Emotion</span>
+      <span class="btn-arrow">→</span>
+    </button>
+  </section>
+
+  <!-- ── RESULT PANEL ── -->
+  <section class="panel glass" id="resultPanel">
+    <div class="panel-header">
+      <h2><span class="panel-icon">◎</span> Detection Result</h2>
+      <span class="panel-tag">AI OUTPUT</span>
+    </div>
+
+    <div class="result-idle" id="resultIdle">
+      <div class="idle-orb"></div>
+      <p>Awaiting analysis...</p>
+    </div>
+
+    <div class="result-content hidden" id="resultContent">
+      <!-- Emotion Display -->
+      <div class="emotion-display" id="emotionDisplay">
+        <div class="emotion-emoji" id="resultEmoji">😐</div>
+        <div class="emotion-name" id="resultEmotion">—</div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-label">Confidence</div>
+          <div class="confidence-track">
+            <div class="confidence-fill" id="confidenceFill"></div>
+          </div>
+          <div class="confidence-val" id="confidenceVal">0%</div>
+        </div>
+      </div>
+
+      <!-- Probability Bars -->
+      <div class="prob-bars" id="probBars"></div>
+
+      <!-- Audio Stats -->
+      <div class="audio-stats" id="audioStats"></div>
+    </div>
+
+    <!-- Loading state -->
+    <div class="result-loading hidden" id="resultLoading">
+      <div class="spinner"></div>
+      <p>Analyzing voice patterns...</p>
+    </div>
+  </section>
+
+  <!-- ── LIVE MIC PANEL ── -->
+  <section class="panel glass full-width" id="live">
+    <div class="panel-header">
+      <h2><span class="panel-icon">🎙</span> Live Microphone</h2>
+      <span class="panel-tag">REAL-TIME</span>
+    </div>
+
+    <div class="live-controls">
+      <button class="btn-record" id="recordBtn">
+        <span class="record-dot"></span>
+        <span id="recordText">Start Recording</span>
+      </button>
+      <div class="record-timer hidden" id="recordTimer">
+        <span class="timer-dot blink"></span>
+        <span id="timerDisplay">00:00</span>
+      </div>
+    </div>
+
+    <canvas id="liveCanvas" class="live-canvas"></canvas>
+
+    <div class="live-result hidden" id="liveResult">
+      <div class="live-emotion" id="liveEmotion">—</div>
+      <div class="live-conf" id="liveConf">—</div>
+    </div>
+  </section>
+
+  <!-- ── HISTORY ── -->
+  <section class="panel glass full-width" id="historyPanel">
+    <div class="panel-header">
+      <h2><span class="panel-icon">📋</span> Analysis History</h2>
+      <button class="btn-ghost" id="clearHistory">Clear</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <p class="empty-state">No analyses yet. Upload a file to begin.</p>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section class="panel glass full-width about-panel" id="about">
+    <div class="panel-header">
+      <h2><span class="panel-icon">ℹ</span> About This Project</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">🧠</div>
+        <h3>Deep Learning Models</h3>
+        <p>CNN-LSTM hybrid with self-attention mechanism. Multi-scale feature extraction across temporal and frequency domains.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🗃</div>
+        <h3>RAVDESS Dataset</h3>
+        <p>Ryerson Audio-Visual Database of Emotional Speech and Song. 24 actors, 8 emotions, 1440 audio files.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">📊</div>
+        <h3>Feature Engineering</h3>
+        <p>MFCC (40 coefficients + deltas), Chroma, Mel Spectrogram, ZCR, RMS energy — 292 total features per sample.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">⚙</div>
+        <h3>Tech Stack</h3>
+        <p>Python · TensorFlow/Keras · Librosa · Flask · Flask-SocketIO · RAVDESS</p>
+      </div>
+    </div>
+    <div class="model-info-box" id="modelInfoBox">
+      <span class="info-label">Model Status:</span>
+      <span id="modelInfoText">Checking...</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Speech Emotion Recognition · Deep Learning Project · RAVDESS Dataset</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

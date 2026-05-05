@@ -1,0 +1,30 @@
+# Python environment
+venv/
+.env
+.env/
+.venv/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Dataset and generated output
+Speech_Emotional_Speech_Data_Set/
+results/
+saved_models/
+uploads/
+
+# Logs
+*.log

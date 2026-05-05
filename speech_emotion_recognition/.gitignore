@@ -1,0 +1,31 @@
+__pycache__/
+*.py[cod]
+*.so
+.env
+venv/
+env/
+.venv/
+
+# Model files (too large for git)
+saved_models/*.h5
+saved_models/*.pkl
+saved_models/checkpoints/
+
+# Dataset
+RAVDESS/
+data/
+
+# Uploads
+uploads/
+
+# Results / outputs
+results/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
